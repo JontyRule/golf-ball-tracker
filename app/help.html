@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fix Camera Issues</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 600px;
+            margin: 20px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .issue {
+            background: white;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            border-left: 4px solid #e74c3c;
+        }
+        .solution {
+            background: white;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            border-left: 4px solid #2ecc71;
+        }
+        .warning {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        .success {
+            background: #d4edda;
+            border: 1px solid #28a745;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #5568d3;
+        }
+        code {
+            background: #f8f9fa;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: monospace;
+        }
+        h2 {
+            color: #667eea;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🔧 Camera Issues? Let's Fix It!</h1>
+        <p>Common solutions for camera access problems</p>
+    </div>
+
+    <div id="current-issue"></div>
+
+    <h2>🔍 Quick Diagnosis</h2>
+    <button onclick="diagnose()">Run Diagnostics</button>
+    <div id="diagnosis-result"></div>
+
+    <h2>💡 Common Issues & Solutions</h2>
+
+    <div class="issue">
+        <h3>❌ "Cannot read properties of undefined (reading 'getUserMedia')"</h3>
+        <p><strong>Problem:</strong> Browser doesn't support camera API or site is not secure.</p>
+    </div>
+    <div class="solution">
+        <h4>✅ Solutions:</h4>
+        <ol>
+            <li><strong>Use HTTPS:</strong> Camera requires secure connection
+                <ul>
+                    <li>✅ Works: <code>https://...</code> or <code>http://localhost</code></li>
+                    <li>❌ Won't work: <code>http://192.168.x.x</code></li>
+                </ul>
+            </li>
+            <li><strong>Use correct browser:</strong>
+                <ul>
+                    <li>iPhone: Use <strong>Safari</strong> (not Chrome)</li>
+                    <li>Android: Use <strong>Chrome</strong></li>
+                    <li>Desktop: Chrome, Firefox, or Safari</li>
+                </ul>
+            </li>
+            <li><strong>Enable HTTPS for local network:</strong>
+                <pre>
+# Option 1: Use ngrok (easiest)
+brew install ngrok
+ngrok http 8000
+# Then use the https:// URL on your phone
+
+# Option 2: Deploy to web (permanent)
+# See DEPLOYMENT.md for GitHub Pages setup
+                </pre>
+            </li>
+        </ol>
+    </div>
+
+    <div class="issue">
+        <h3>❌ "Permission Denied"</h3>
+        <p><strong>Problem:</strong> Browser blocked camera access.</p>
+    </div>
+    <div class="solution">
+        <h4>✅ Solutions:</h4>
+        <ol>
+            <li><strong>iPhone (Safari):</strong>
+                <ul>
+                    <li>Settings → Safari → Camera</li>
+                    <li>Set to "Ask" or "Allow"</li>
+                    <li>Reload page and grant permission</li>
+                </ul>
+            </li>
+            <li><strong>Android (Chrome):</strong>
+                <ul>
+                    <li>Settings → Apps → Chrome → Permissions</li>
+                    <li>Enable Camera</li>
+                    <li>Or tap padlock in address bar → Permissions</li>
+                </ul>
+            </li>
+            <li><strong>Desktop:</strong>
+                <ul>
+                    <li>Click padlock/info icon in address bar</li>
+                    <li>Allow camera access</li>
+                    <li>Reload page</li>
+                </ul>
+            </li>
+        </ol>
+    </div>
+
+    <div class="issue">
+        <h3>❌ "Camera already in use"</h3>
+        <p><strong>Problem:</strong> Another app is using the camera.</p>
+    </div>
+    <div class="solution">
+        <h4>✅ Solutions:</h4>
+        <ul>
+            <li>Close other apps (Zoom, FaceTime, etc.)</li>
+            <li>Close other browser tabs using camera</li>
+            <li>Restart your browser</li>
+            <li>Restart your device if needed</li>
+        </ul>
+    </div>
+
+    <h2>🚀 Recommended Setup</h2>
+
+    <div class="solution">
+        <h4>Best Option: Use ngrok for HTTPS</h4>
+        <p>This gives you HTTPS for local development:</p>
+        <ol>
+            <li>Install ngrok: <code>brew install ngrok</code></li>
+            <li>Start your server: <code>cd app && python3 -m http.server 8000</code></li>
+            <li>In another terminal: <code>ngrok http 8000</code></li>
+            <li>Use the <code>https://xxx.ngrok.io</code> URL on your phone</li>
+        </ol>
+        <p><strong>Advantages:</strong> HTTPS, works anywhere, easy setup</p>
+    </div>
+
+    <div class="solution">
+        <h4>Alternative: Deploy to GitHub Pages</h4>
+        <p>For permanent hosting with HTTPS:</p>
+        <ol>
+            <li>Create GitHub account</li>
+            <li>Create repository named <code>golf-tracker</code></li>
+            <li>Upload your <code>app/</code> folder contents</li>
+            <li>Enable GitHub Pages in settings</li>
+            <li>Access at: <code>https://username.github.io/golf-tracker/</code></li>
+        </ol>
+        <p><strong>Advantages:</strong> Free, permanent, works anywhere</p>
+        <p><a href="DEPLOYMENT.md">See DEPLOYMENT.md for details</a></p>
+    </div>
+
+    <h2>📋 Checklist</h2>
+
+    <div class="solution">
+        <p>Before trying the app again, verify:</p>
+        <ul>
+            <li>☐ Using <strong>HTTPS</strong> (or localhost)</li>
+            <li>☐ Using <strong>Safari</strong> (iPhone) or <strong>Chrome</strong> (Android)</li>
+            <li>☐ Camera permission <strong>granted</strong></li>
+            <li>☐ No other apps using camera</li>
+            <li>☐ Page <strong>reloaded</strong> after permission changes</li>
+        </ul>
+    </div>
+
+    <h2>🆘 Still Not Working?</h2>
+
+    <div class="warning">
+        <p><strong>Try these:</strong></p>
+        <ol>
+            <li>Clear browser cache and cookies</li>
+            <li>Try in private/incognito mode</li>
+            <li>Try a different browser</li>
+            <li>Update your browser to latest version</li>
+            <li>Check if camera works in other apps (to rule out hardware)</li>
+        </ol>
+    </div>
+
+    <div class="solution">
+        <h4>Test Your Setup:</h4>
+        <button onclick="location.href='test.html'">🧪 Run Full System Test</button>
+        <button onclick="testCameraQuick()">📷 Quick Camera Test</button>
+    </div>
+
+    <div id="quick-test-result"></div>
+
+    <hr style="margin: 40px 0;">
+
+    <div class="success">
+        <h3>✅ Ready to try again?</h3>
+        <button onclick="location.href='index.html'" style="background: #28a745; font-size: 18px; padding: 16px 32px;">
+            🏌️ Launch Golf Ball Tracker
+        </button>
+    </div>
+
+    <script>
+        // Show current issue based on URL params
+        window.onload = function() {
+            const params = new URLSearchParams(window.location.search);
+            const error = params.get('error');
+            
+            if (error) {
+                const issueDiv = document.getElementById('current-issue');
+                issueDiv.innerHTML = `
+                    <div class="warning">
+                        <h3>🚨 Your Current Issue:</h3>
+                        <p><strong>${decodeURIComponent(error)}</strong></p>
+                        <p>See solutions below ⬇️</p>
+                    </div>
+                `;
+            }
+            
+            // Auto-run diagnosis
+            diagnose();
+        };
+
+        function diagnose() {
+            const result = document.getElementById('diagnosis-result');
+            let html = '<div style="margin-top: 15px;">';
+            
+            // Check protocol
+            const isSecure = location.protocol === 'https:' || 
+                           location.hostname === 'localhost' || 
+                           location.hostname === '127.0.0.1';
+            html += isSecure ? 
+                '<div class="success">✅ Secure context (HTTPS or localhost)</div>' :
+                '<div class="warning">⚠️ Not HTTPS - Camera will NOT work!<br>Use ngrok or deploy to web.</div>';
+            
+            // Check MediaDevices
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                html += '<div class="success">✅ Camera API supported</div>';
+            } else {
+                html += '<div class="warning">❌ Camera API not supported<br>Try a different browser.</div>';
+            }
+            
+            // Browser detection
+            const ua = navigator.userAgent;
+            const isIOS = /iPhone|iPad|iPod/.test(ua);
+            const isAndroid = /Android/.test(ua);
+            const isSafari = /Safari/.test(ua) && !/Chrome/.test(ua);
+            const isChrome = /Chrome/.test(ua);
+            
+            if (isIOS && !isSafari) {
+                html += '<div class="warning">⚠️ iPhone detected - Use Safari, not Chrome!</div>';
+            } else if (isAndroid && isChrome) {
+                html += '<div class="success">✅ Android + Chrome - Good combination</div>';
+            } else if (isSafari || isChrome) {
+                html += '<div class="success">✅ Supported browser</div>';
+            }
+            
+            html += '</div>';
+            result.innerHTML = html;
+        }
+
+        async function testCameraQuick() {
+            const result = document.getElementById('quick-test-result');
+            result.innerHTML = '<div class="warning">Testing camera access...</div>';
+            
+            try {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    throw new Error('Camera API not supported');
+                }
+                
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                stream.getTracks().forEach(track => track.stop());
+                
+                result.innerHTML = `
+                    <div class="success">
+                        <h3>✅ Camera Works!</h3>
+                        <p>Your camera is accessible. The app should work now!</p>
+                        <button onclick="location.href='index.html'" style="background: #28a745;">
+                            Launch App
+                        </button>
+                    </div>
+                `;
+            } catch (err) {
+                let msg = err.message;
+                let solution = '';
+                
+                if (err.name === 'NotAllowedError') {
+                    solution = 'Grant camera permission in browser settings';
+                } else if (err.message.includes('not supported')) {
+                    solution = 'Use HTTPS or try Safari/Chrome';
+                } else if (err.name === 'NotFoundError') {
+                    solution = 'No camera found - check hardware';
+                } else if (err.name === 'NotReadableError') {
+                    solution = 'Camera in use - close other apps';
+                }
+                
+                result.innerHTML = `
+                    <div class="warning">
+                        <h3>❌ Camera Test Failed</h3>
+                        <p><strong>Error:</strong> ${msg}</p>
+                        <p><strong>Solution:</strong> ${solution}</p>
+                    </div>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>

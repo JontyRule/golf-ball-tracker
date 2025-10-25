@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#000000">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Golf Ball Tracker</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header id="header">
+            <h1>🏌️ Golf Ball Tracker</h1>
+            <div id="status">Initializing...</div>
+        </header>
+
+        <!-- Main Canvas Area -->
+        <div id="canvas-container">
+            <video id="video" autoplay playsinline></video>
+            <canvas id="canvas"></canvas>
+            <canvas id="overlay"></canvas>
+        </div>
+
+        <!-- Control Buttons -->
+        <div id="controls">
+            <button id="btn-camera" class="btn btn-primary">
+                <span class="icon">📷</span>
+                <span class="label">Start Camera</span>
+            </button>
+            <button id="btn-roi" class="btn" disabled>
+                <span class="icon">✏️</span>
+                <span class="label">Draw ROI</span>
+            </button>
+            <button id="btn-calibrate" class="btn" disabled>
+                <span class="icon">⚙️</span>
+                <span class="label">Calibrate</span>
+            </button>
+            <button id="btn-target" class="btn" disabled>
+                <span class="icon">🎯</span>
+                <span class="label">Set Target</span>
+            </button>
+        </div>
+
+        <!-- Bottom Action Bar -->
+        <div id="action-bar">
+            <button id="btn-pause" class="btn-action" disabled>
+                <span class="icon">⏸</span>
+            </button>
+            <button id="btn-restart" class="btn-action" disabled>
+                <span class="icon">🔄</span>
+            </button>
+            <button id="btn-save" class="btn-action" disabled>
+                <span class="icon">💾</span>
+            </button>
+            <button id="btn-stats" class="btn-action">
+                <span class="icon">📊</span>
+            </button>
+        </div>
+
+        <!-- Stats Panel -->
+        <div id="stats-panel" class="hidden">
+            <div class="panel-header">
+                <h2>Statistics</h2>
+                <button id="close-stats" class="btn-close">✕</button>
+            </div>
+            <div class="panel-content">
+                <div class="stat-row">
+                    <span class="stat-label">Total Putts:</span>
+                    <span class="stat-value" id="stat-total">0</span>
+                </div>
+                <div class="stat-row hit">
+                    <span class="stat-label">Hits:</span>
+                    <span class="stat-value" id="stat-hits">0</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Short:</span>
+                    <span class="stat-value" id="stat-short">0</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Long:</span>
+                    <span class="stat-value" id="stat-long">0</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Left:</span>
+                    <span class="stat-value" id="stat-left">0</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Right:</span>
+                    <span class="stat-value" id="stat-right">0</span>
+                </div>
+                <div class="stat-row accent">
+                    <span class="stat-label">Accuracy:</span>
+                    <span class="stat-value" id="stat-accuracy">0%</span>
+                </div>
+                <div class="stat-row accent">
+                    <span class="stat-label">Best Distance:</span>
+                    <span class="stat-value" id="stat-best">--</span>
+                </div>
+                <button id="btn-reset-stats" class="btn btn-danger">Reset Statistics</button>
+            </div>
+        </div>
+
+        <!-- Calibration Panel -->
+        <div id="calibration-panel" class="hidden">
+            <div class="panel-header">
+                <h2>Ball Size Calibration</h2>
+                <button id="close-calibration" class="btn-close">✕</button>
+            </div>
+            <div class="panel-content">
+                <p>1. Place ball at average distance</p>
+                <p>2. Tap on ball center</p>
+                <p>3. Adjust circle to match ball size</p>
+                <div class="slider-group">
+                    <label>Ball Radius: <span id="radius-value">20</span>px</label>
+                    <input type="range" id="radius-slider" min="5" max="100" value="20">
+                </div>
+                <div class="slider-group">
+                    <label>Detection Sensitivity</label>
+                    <select id="detection-method">
+                        <option value="0">Medium White</option>
+                        <option value="1">Bright White</option>
+                        <option value="2">Any Bright</option>
+                    </select>
+                </div>
+                <button id="btn-done-calibration" class="btn btn-success">Done</button>
+            </div>
+        </div>
+
+        <!-- Live Data Display -->
+        <div id="live-data">
+            <div class="data-item">
+                <span class="data-label">Speed:</span>
+                <span class="data-value" id="data-speed">0</span>
+                <span class="data-unit">px/s</span>
+            </div>
+            <div class="data-item">
+                <span class="data-label">Distance:</span>
+                <span class="data-value" id="data-distance">--</span>
+                <span class="data-unit">px</span>
+            </div>
+        </div>
+
+        <!-- Instructions Overlay -->
+        <div id="instructions" class="hidden">
+            <div class="instruction-content">
+                <h3 id="instruction-title">Instructions</h3>
+                <p id="instruction-text"></p>
+            </div>
+        </div>
+
+        <!-- Error Help Link -->
+        <div id="error-help" class="hidden" style="position: fixed; bottom: 180px; left: 50%; transform: translateX(-50%); background: rgba(231, 76, 60, 0.95); color: white; padding: 16px 24px; border-radius: 12px; z-index: 200; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
+            <p style="margin: 0 0 10px 0; font-weight: bold;">Camera Not Working?</p>
+            <button onclick="location.href='help.html'" style="background: white; color: #e74c3c; border: none; padding: 8px 16px; border-radius: 6px; font-weight: bold; cursor: pointer;">
+                🔧 Get Help
+            </button>
+        </div>
+    </div>
+
+    <!-- Load OpenCV.js -->
+    <script async src="https://docs.opencv.org/4.5.2/opencv.js" onload="onOpenCvReady()"></script>
+    <script src="tracker.js"></script>
+</body>
+</html>

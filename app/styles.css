@@ -1,0 +1,365 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    background: #000;
+    color: #fff;
+    overflow: hidden;
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+}
+
+#app {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Header */
+#header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 12px 16px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    z-index: 100;
+}
+
+#header h1 {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+#status {
+    font-size: 12px;
+    opacity: 0.9;
+    color: #ffd700;
+}
+
+/* Canvas Container */
+#canvas-container {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    background: #000;
+}
+
+#video {
+    display: none;
+}
+
+#canvas, #overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+#canvas {
+    z-index: 1;
+}
+
+#overlay {
+    z-index: 2;
+    pointer-events: none;
+}
+
+/* Controls */
+#controls {
+    display: flex;
+    gap: 8px;
+    padding: 12px;
+    background: rgba(0,0,0,0.8);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.btn {
+    flex: 1;
+    min-width: 80px;
+    padding: 12px 8px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 8px;
+    color: #fff;
+    font-size: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.btn:not(:disabled):active {
+    transform: scale(0.95);
+    background: rgba(255,255,255,0.2);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+}
+
+.btn-success {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    border: none;
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+    border: none;
+    margin-top: 16px;
+}
+
+.btn .icon {
+    font-size: 20px;
+}
+
+.btn .label {
+    font-size: 11px;
+}
+
+/* Action Bar */
+#action-bar {
+    display: flex;
+    gap: 12px;
+    padding: 12px;
+    background: rgba(0,0,0,0.9);
+    justify-content: center;
+}
+
+.btn-action {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+    border: 2px solid rgba(255,255,255,0.3);
+    color: #fff;
+    font-size: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-action:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.btn-action:not(:disabled):active {
+    transform: scale(0.9);
+    background: rgba(255,255,255,0.2);
+}
+
+/* Panels */
+#stats-panel, #calibration-panel {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.95);
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    transform: translateY(100%);
+    transition: transform 0.3s ease;
+}
+
+#stats-panel.visible, #calibration-panel.visible {
+    transform: translateY(0);
+}
+
+.panel-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.panel-header h2 {
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.btn-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    border: none;
+    color: #fff;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.panel-content {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+/* Stats */
+.stat-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.stat-row.hit .stat-value {
+    color: #38ef7d;
+}
+
+.stat-row.accent {
+    color: #ffd700;
+    font-weight: 600;
+}
+
+.stat-label {
+    font-size: 16px;
+}
+
+.stat-value {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+/* Calibration */
+.slider-group {
+    margin: 20px 0;
+}
+
+.slider-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+#radius-slider {
+    width: 100%;
+    height: 40px;
+    -webkit-appearance: none;
+    background: rgba(255,255,255,0.1);
+    border-radius: 20px;
+    outline: none;
+}
+
+#radius-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #667eea;
+    cursor: pointer;
+}
+
+#detection-method {
+    width: 100%;
+    padding: 12px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 8px;
+    color: #fff;
+    font-size: 16px;
+}
+
+/* Live Data */
+#live-data {
+    position: fixed;
+    top: 70px;
+    left: 12px;
+    background: rgba(0,0,0,0.7);
+    padding: 12px;
+    border-radius: 8px;
+    z-index: 10;
+    backdrop-filter: blur(10px);
+}
+
+.data-item {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    margin: 4px 0;
+}
+
+.data-label {
+    font-size: 12px;
+    opacity: 0.8;
+}
+
+.data-value {
+    font-size: 18px;
+    font-weight: 600;
+    color: #ffd700;
+}
+
+.data-unit {
+    font-size: 11px;
+    opacity: 0.6;
+}
+
+/* Instructions */
+#instructions {
+    position: fixed;
+    bottom: 200px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(102, 126, 234, 0.95);
+    padding: 16px 24px;
+    border-radius: 12px;
+    max-width: 80%;
+    z-index: 100;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+#instructions.visible {
+    opacity: 1;
+}
+
+#instruction-title {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+#instruction-text {
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* Loading State */
+.loading::after {
+    content: '...';
+    animation: dots 1.5s steps(4, end) infinite;
+}
+
+@keyframes dots {
+    0%, 20% { content: '.'; }
+    40% { content: '..'; }
+    60%, 100% { content: '...'; }
+}

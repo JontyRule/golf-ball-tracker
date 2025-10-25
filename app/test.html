@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Camera Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f0f0f0;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #5568d3;
+        }
+        video {
+            width: 100%;
+            max-width: 640px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .info { background: #d1ecf1; color: #0c5460; }
+        pre {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>📱 Golf Ball Tracker - System Test</h1>
+    
+    <div class="test-section">
+        <h2>1. Browser Compatibility</h2>
+        <div id="browser-info"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>2. Camera Access Test</h2>
+        <button onclick="testCamera()">Test Camera</button>
+        <div id="camera-status"></div>
+        <video id="video" autoplay playsinline style="display:none;"></video>
+    </div>
+
+    <div class="test-section">
+        <h2>3. OpenCV.js Test</h2>
+        <button onclick="testOpenCV()">Test OpenCV</button>
+        <div id="opencv-status"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>4. PWA Capabilities</h2>
+        <div id="pwa-info"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>5. Network Info</h2>
+        <div id="network-info"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Ready to Start?</h2>
+        <button onclick="location.href='index.html'" style="background: #38ef7d; font-size: 18px; padding: 16px 32px;">
+            🏌️ Launch Golf Ball Tracker
+        </button>
+    </div>
+
+    <script async src="https://docs.opencv.org/4.5.2/opencv.js" onload="cvLoaded = true"></script>
+    <script>
+        let cvLoaded = false;
+
+        // Check browser compatibility
+        function checkBrowser() {
+            const info = document.getElementById('browser-info');
+            let html = '<div class="info">';
+            
+            html += `<strong>User Agent:</strong> ${navigator.userAgent}<br>`;
+            html += `<strong>Platform:</strong> ${navigator.platform}<br>`;
+            html += `<strong>Language:</strong> ${navigator.language}<br>`;
+            
+            // Feature detection
+            const features = {
+                'getUserMedia': !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia),
+                'Canvas': !!document.createElement('canvas').getContext,
+                'WebGL': !!document.createElement('canvas').getContext('webgl'),
+                'ServiceWorker': 'serviceWorker' in navigator,
+                'localStorage': typeof(Storage) !== "undefined"
+            };
+            
+            html += '<br><strong>Features:</strong><br>';
+            for (const [feature, supported] of Object.entries(features)) {
+                const icon = supported ? '✅' : '❌';
+                html += `${icon} ${feature}<br>`;
+            }
+            
+            html += '</div>';
+            info.innerHTML = html;
+        }
+
+        // Test camera
+        async function testCamera() {
+            const status = document.getElementById('camera-status');
+            const video = document.getElementById('video');
+            
+            status.innerHTML = '<div class="info">Testing camera access...</div>';
+            
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'environment' }
+                });
+                
+                video.srcObject = stream;
+                video.style.display = 'block';
+                video.play();
+                
+                status.innerHTML = `
+                    <div class="success">✅ Camera access granted!</div>
+                    <div class="info">
+                        Resolution: ${video.videoWidth}x${video.videoHeight}<br>
+                        <button onclick="stopCamera()">Stop Camera</button>
+                    </div>
+                `;
+            } catch (err) {
+                status.innerHTML = `
+                    <div class="error">❌ Camera Error: ${err.message}</div>
+                    <div class="info">
+                        <strong>Possible issues:</strong><br>
+                        • Camera permission denied<br>
+                        • Camera in use by another app<br>
+                        • HTTPS required (not on localhost)<br>
+                        • Browser doesn't support camera API
+                    </div>
+                `;
+            }
+        }
+
+        function stopCamera() {
+            const video = document.getElementById('video');
+            if (video.srcObject) {
+                video.srcObject.getTracks().forEach(track => track.stop());
+                video.style.display = 'none';
+                document.getElementById('camera-status').innerHTML = '<div class="info">Camera stopped</div>';
+            }
+        }
+
+        // Test OpenCV
+        function testOpenCV() {
+            const status = document.getElementById('opencv-status');
+            
+            if (cvLoaded && typeof cv !== 'undefined') {
+                status.innerHTML = `
+                    <div class="success">✅ OpenCV.js loaded successfully!</div>
+                    <div class="info">Version: ${cv.getBuildInformation()}</div>
+                `;
+            } else {
+                status.innerHTML = `
+                    <div class="info">⏳ Loading OpenCV.js... (this may take a few seconds)</div>
+                `;
+                
+                // Check again in 2 seconds
+                setTimeout(() => {
+                    if (cvLoaded && typeof cv !== 'undefined') {
+                        status.innerHTML = `<div class="success">✅ OpenCV.js loaded!</div>`;
+                    } else {
+                        status.innerHTML = `
+                            <div class="error">❌ OpenCV.js failed to load</div>
+                            <div class="info">Check your internet connection</div>
+                        `;
+                    }
+                }, 2000);
+            }
+        }
+
+        // Check PWA capabilities
+        function checkPWA() {
+            const info = document.getElementById('pwa-info');
+            let html = '';
+            
+            // Check if standalone
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches ||
+                                window.navigator.standalone;
+            
+            if (isStandalone) {
+                html += '<div class="success">✅ Running as installed app!</div>';
+            } else {
+                html += '<div class="info">📱 Not installed yet<br>';
+                html += '<small>Tap browser menu → "Add to Home Screen" to install</small></div>';
+            }
+            
+            // Check Service Worker
+            if ('serviceWorker' in navigator) {
+                html += '<div class="success">✅ Service Worker supported</div>';
+            } else {
+                html += '<div class="error">❌ Service Worker not supported</div>';
+            }
+            
+            // Check if HTTPS
+            if (location.protocol === 'https:' || location.hostname === 'localhost') {
+                html += '<div class="success">✅ Secure context (HTTPS or localhost)</div>';
+            } else {
+                html += '<div class="error">⚠️ Not HTTPS - camera may not work!</div>';
+            }
+            
+            info.innerHTML = html;
+        }
+
+        // Network info
+        function checkNetwork() {
+            const info = document.getElementById('network-info');
+            let html = '';
+            
+            html += `<strong>Protocol:</strong> ${location.protocol}<br>`;
+            html += `<strong>Host:</strong> ${location.host}<br>`;
+            html += `<strong>URL:</strong> ${location.href}<br>`;
+            
+            if (navigator.connection) {
+                html += `<br><strong>Connection:</strong><br>`;
+                html += `Type: ${navigator.connection.effectiveType || 'unknown'}<br>`;
+                html += `Downlink: ${navigator.connection.downlink || 'unknown'} Mbps<br>`;
+            }
+            
+            info.innerHTML = `<div class="info">${html}</div>`;
+        }
+
+        // Run checks on load
+        window.addEventListener('load', () => {
+            checkBrowser();
+            checkPWA();
+            checkNetwork();
+        });
+    </script>
+</body>
+</html>
